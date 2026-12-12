@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Stops `next dev` from writing AGENTS.md into the repo root.
+  // Stop `next dev` from writing instruction files for AI agents (AGENTS.md) into the repo root.
   agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;
