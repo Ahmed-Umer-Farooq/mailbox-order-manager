@@ -34,8 +34,8 @@ export interface DataTableProps<Row> {
   rowAction?: (row: Row) => ReactNode;
 }
 
-const CELL = "max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 md:px-4 md:py-2";
-const HEAD = "h-10 whitespace-nowrap px-4 text-left text-xs font-medium uppercase tracking-wide text-ink-muted";
+const CELL = "max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 md:px-3 md:py-2";
+const HEAD = "h-10 whitespace-nowrap px-4 md:px-3 text-left text-xs font-medium uppercase tracking-wide text-ink-muted";
 
 export function DataTable<Row>({
   label,
@@ -96,7 +96,7 @@ export function DataTable<Row>({
                       {column.header}
                     </span>
                     <span
-                      className={`min-w-0 max-md:text-right ${column.wrap ? "wrap-anywhere md:inline-block md:min-w-32" : "md:whitespace-nowrap"} ${column.mono ? "font-mono" : ""}`}
+                      className={`min-w-0 max-md:text-right ${column.wrap ? "wrap-anywhere md:inline-block md:min-w-40" : "md:whitespace-nowrap"} ${column.mono ? "font-mono" : ""}`}
                     >
                       {column.cell(row)}
                     </span>
