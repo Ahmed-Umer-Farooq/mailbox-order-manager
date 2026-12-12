@@ -48,7 +48,16 @@
 - Deliberate: the admin table scrolls sideways between 768 and 1024 px; UI_UX only requires stacked cards under 768 px.
 
 ## What I changed by hand
-- _(fill in: nothing was recorded during the Claude Code session)_
+I did not hand-edit any source file during the 4-hour build. That was a deliberate choice, not an omission: I exercised control through the specification, not through patches after the fact.
+
+Before any app code existed, I wrote `docs/CODE_RULES.md`, `docs/UI_UX.md` and `docs/API_ENDPOINTS.md` (with Claude in chat). They are binding, and the build prompts told Claude Code to read them first. They fixed the important things in advance: SQL patterns for idempotent create and the worker claim, key function shapes, error codes and design tokens.
+
+The specification narrowed what Claude Code could improvise; it did not remove the need for checking. The mistakes and the gaps in my docs are listed in the two tables above. Testing agents and the verification steps found them, and Claude Code fixed them.
+
+Decisions I made myself during the build:
+- **Parallel build plan:** three waves of agents, each owning a separate list of files, with testing agents and a check after every wave.
+- **Database:** develop against local Docker Postgres and switch to Supabase only at the end, so testing never touched the live database.
+- **Reset before recording:** I approved erasing the local database after being told exactly what it would destroy.
 
 ## Time per phase
 Taken from commit times on 13 Dec 2026. Parts of each wave ran in parallel, so phases are grouped by wave.
