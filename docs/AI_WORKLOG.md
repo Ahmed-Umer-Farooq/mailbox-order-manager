@@ -62,5 +62,5 @@ Taken from commit times on 13 Dec 2026. Parts of each wave ran in parallel, so p
 | Services, API, worker, integration tests (01:38–01:49) | 11 min |
 | Screens, worker proof, UI fixes (01:49–02:06) | 17 min |
 | Final verification (from 02:06) | about 10 min |
-| README, video | not done yet |
+| README (checked on a fresh clone) and demo script | about 5 min; video not recorded yet |
 | **Build total (cap 4 h)** | about 1 h, plus the skeleton session |
