@@ -1,0 +1,8 @@
+# Never upload secrets or local build output to Vercel.
+.env*
+!.env.example
+node_modules
+.next
+src/generated
+coverage
+docker-compose.override.yml

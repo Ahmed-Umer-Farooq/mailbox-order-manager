@@ -17,3 +17,5 @@ next-env.d.ts
 
 # Machine-specific Docker port mapping
 docker-compose.override.yml
+
+.vercel

@@ -5,7 +5,7 @@ Covers D-05: a customer creates an order, one success and one failure, the admin
 ## Before you press record
 1. Record while `.env` still points at local Docker, before switching to Supabase.
 2. Docker running: `docker compose up -d --wait`.
-3. Optional, for empty lists on screen. This **erases your local development database**: `npx prisma migrate reset --force`, then `npm run db:seed`.
+3. Optional, for empty lists on screen. This **erases whichever database `.env` points at**, so check that it is local Docker and not Supabase: `npx prisma migrate reset --force`, then `npm run db:seed`.
 4. Terminal 1: `npm run dev`.
 5. Terminal 2 (PowerShell): `$env:MOCK_PROVIDER_FAILURE_RATE="0"; npm run worker`. Run only this one worker.
 6. Browser window A: signed out, on http://localhost:3000. Window B (private window): signed in as `admin@example.com` / `Admin123!`.

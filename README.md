@@ -1,10 +1,27 @@
 # Mailbox Order Manager
 
-**Demo video:** _link to be added_
+**Live app:** https://mailbox-order-manager-tan.vercel.app  
+**Demo video:** https://drive.google.com/file/d/1iLzIhl8JqRpnToZfoUFIqtPiCy9Qsuid/view?usp=sharing
+
+> **The live app has no background worker.** It shows the UI and lets you sign in and create orders, but those orders stay **Pending**. To watch an order go from Pending to Active or Failed, run the app locally (see [Setup](#setup)).
+>
+> **Why:** the worker is a long-running process, and Vercel only runs code while it handles a request. Running it in production needs an always-on host (usually paid) or a managed queue or worker service, which is out of scope for a free deployment of a take-home test. It is a hosting cost tradeoff, not a gap in the design.
+>
+> Two workers at once, crash recovery and retries were checked by hand during the build ([work log](docs/AI_WORKLOG.md)). The automated tests cover the state machine and idempotent order creation, and the database break tests cover concurrent claiming and lease fencing.
 
 Customers order pre-warmed Google or Microsoft mailboxes. A background worker creates them through a mocked provider. Admins see every order, filter the list and retry failures.
 
 Next.js (App Router) · TypeScript · PostgreSQL 16 · Prisma 7 · Tailwind · Vitest
+
+## Demo accounts
+
+Public seed accounts for reviewers, on the live app and on a local setup. They hold demo data only.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `Admin123!` |
+| Customer | `alice@example.com` | `Customer123!` |
+| Customer | `bob@example.com` | `Customer123!` |
 
 ## What you need
 - Node.js 22.12 or newer
@@ -58,14 +75,6 @@ $env:MOCK_PROVIDER_FAILURE_RATE="1"; npm run worker          # Windows PowerShel
 ```
 
 In PowerShell the value stays set in that terminal until you run `Remove-Item Env:MOCK_PROVIDER_FAILURE_RATE`.
-
-## Logins
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@example.com` | `Admin123!` |
-| Customer | `alice@example.com` | `Customer123!` |
-| Customer | `bob@example.com` | `Customer123!` |
 
 ## Tests
 
