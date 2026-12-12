@@ -1,5 +1,8 @@
-// src/app/api/auth/logout/route.ts — implemented in Prompt 5, see CLAUDE.md / docs/CODE_RULES.md
+// src/app/api/auth/logout/route.ts — clears the cookie; 204 with or without a session.
+import { handle } from "@/lib/http";
+import { clearSessionCookie } from "@/lib/session";
 
-export function POST(): Response {
-  return new Response(null, { status: 501 });
-}
+export const POST = handle(async () => ({
+  status: 204,
+  headers: { "Set-Cookie": clearSessionCookie() },
+}));

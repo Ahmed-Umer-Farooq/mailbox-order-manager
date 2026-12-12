@@ -1,5 +1,12 @@
-// src/app/api/orders/[id]/retry/route.ts — implemented in Prompt 5, see CLAUDE.md / docs/CODE_RULES.md
+// src/app/api/orders/[id]/retry/route.ts — admin retry of a failed order.
+import { handle } from "@/lib/http";
+import { requireRole } from "@/lib/session";
+import { retryOrder } from "@/services/order.service";
+import { orderIdParams } from "@/validation/order.schemas";
 
-export function POST(): Response {
-  return new Response(null, { status: 501 });
-}
+export const POST = handle(async (req, ctx) => {
+  const actor = await requireRole(req, "ADMIN"); // before any lookup
+  const { id } = orderIdParams.parse(await ctx.params);
+  const order = await retryOrder({ actor, orderId: id });
+  return { status: 200, body: order };
+});
