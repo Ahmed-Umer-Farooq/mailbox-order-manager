@@ -44,6 +44,8 @@
 - The customer order list does not refresh on its own; the order detail page does.
 - A session cookie for a deleted user still passes the page guard until it expires.
 - SIGTERM shutdown could not be tested on Windows.
+- Deliberate: order detail uses 5 text sizes, not the 4 of UI_UX §3, because the content required by §6 and §9 needs them.
+- Deliberate: the admin table scrolls sideways between 768 and 1024 px; UI_UX only requires stacked cards under 768 px.
 
 ## What I changed by hand
 - _(fill in: nothing was recorded during the Claude Code session)_
