@@ -3,7 +3,8 @@
 import type { OrderEventDto } from "@/domain/types";
 import { STATUS_LABELS, StatusBadge } from "./status-badge";
 
-const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
+// en-US month names are "Sep", not en-GB's "Sept"; the order of the parts is ours.
+const DATE_TIME = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -12,9 +13,10 @@ const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-/** "13 Dec 2026, 14:05", in the time zone of whoever renders it. */
+/** "13 Dec 2026, 14:05" in the viewer's time zone. */
 export function formatDateTime(iso: string): string {
-  return DATE_TIME.format(new Date(iso));
+  const parts = new Map(DATE_TIME.formatToParts(new Date(iso)).map((part) => [part.type, part.value]));
+  return `${parts.get("day")} ${parts.get("month")} ${parts.get("year")}, ${parts.get("hour")}:${parts.get("minute")}`;
 }
 
 /** "just now", "3 min ago", "2 h ago", "5 days ago", then the date. */
@@ -33,7 +35,7 @@ export function formatRelativeTime(iso: string, now: number = Date.now()): strin
 export function RelativeTime({ iso }: { iso: string }): React.JSX.Element {
   // The server and the browser differ in clock and time zone.
   return (
-    <time dateTime={iso} title={formatDateTime(iso)} suppressHydrationWarning>
+    <time className="relative z-10" dateTime={iso} title={formatDateTime(iso)} suppressHydrationWarning>
       {formatRelativeTime(iso)}
     </time>
   );
@@ -56,7 +58,7 @@ export function AuditTimeline({ events }: AuditTimelineProps): React.JSX.Element
       {[...events].reverse().map((event) => (
         <li key={event.id} className="flex flex-col items-start gap-1 py-3 first:pt-0 last:pb-0">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={event.toStatus} />
+            <StatusBadge status={event.toStatus} static />
             <span className="text-sm">
               {event.fromStatus ? STATUS_LABELS[event.fromStatus] : "New"} → {STATUS_LABELS[event.toStatus]}
             </span>

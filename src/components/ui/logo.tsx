@@ -1,10 +1,6 @@
 // src/components/ui/logo.tsx — docs/brand/logo-mark.svg as a component, same geometry (docs/UI_UX.md §8).
 // Hover styles are Tailwind utilities under a named group, so nothing leaks to other SVGs.
 
-// The two brand-art colors that have no theme token; a token of this name would take over.
-const EDGE = "var(--color-logo-edge, #1E6A7D)";
-const ENVELOPE = "var(--color-logo-envelope, #67E8F9)";
-
 const MOVE = "ease-out motion-safe:transition-[translate,scale] motion-safe:duration-[220ms]";
 const FADE = "transition-opacity duration-[180ms] ease-out";
 
@@ -25,11 +21,10 @@ export function Logo({ size = 32, wordmark = false }: LogoProps): React.JSX.Elem
         height={size}
         {...(wordmark ? { "aria-hidden": true } : { role: "img", "aria-label": "Mailbox Order Manager" })}
       >
-        <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" className="fill-brand-900" style={{ stroke: EDGE }} />
+        <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" className="fill-brand-900 stroke-logo-edge" />
         <g
-          className={`[transform-origin:16px_16px] motion-safe:group-hover/logo:translate-y-px ${MOVE}`}
+          className={`stroke-logo-envelope [transform-origin:16px_16px] motion-safe:group-hover/logo:translate-y-px ${MOVE}`}
           fill="none"
-          style={{ stroke: ENVELOPE }}
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"

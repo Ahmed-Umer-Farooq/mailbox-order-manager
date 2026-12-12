@@ -32,6 +32,9 @@
   --color-active-fg: #166534;
   --color-failed-bg: #fee2e2;
   --color-failed-fg: #991b1b;
+  /* Brand art only (docs/brand/logo-mark.svg), used by <Logo /> and nothing else. */
+  --color-logo-edge: #1e6a7d;
+  --color-logo-envelope: #67e8f9;
 
   /* §3 type scale. Weights are the defaults for each step. */
   --text-*: initial;
@@ -64,6 +67,11 @@
 }
 
 @layer base {
+  html {
+    /* Keeps a focused element from scrolling under the 64px sticky header. */
+    scroll-padding-top: calc(var(--spacing) * 16);
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);

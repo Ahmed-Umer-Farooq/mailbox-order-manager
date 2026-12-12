@@ -19,6 +19,10 @@ export function assertTransition(from: OrderStatus, to: OrderStatus): void {
   if (canTransition(from, to)) return;
 
   // Only an admin retry moves an order to PENDING, so that message names the action.
-  const refused = to === "PENDING" ? "be retried" : `move to ${to}`;
-  throw new AppError("INVALID_TRANSITION", `Order is ${from} and cannot ${refused}.`, { from, to });
+  const current = from.toLowerCase();
+  const message =
+    to === "PENDING"
+      ? `This order is already ${current}, so it can't be retried.`
+      : `This order is ${current}, so it can't move to ${to.toLowerCase()}.`;
+  throw new AppError("INVALID_TRANSITION", message, { from, to });
 }

@@ -71,8 +71,10 @@ function toMailboxDto(mailbox: MailboxRecord): MailboxDto {
   };
 }
 
-function toEventDto(event: OrderEventRecord): OrderEventDto {
-  const actor = event.actorType === "WORKER" ? event.actorRef : event.actorEmail;
+function toEventDto(event: OrderEventRecord, viewer: SessionUser): OrderEventDto {
+  // A worker id contains the server's host name, so only admins see it.
+  const workerRef = viewer.role === "ADMIN" ? event.actorRef : "";
+  const actor = event.actorType === "WORKER" ? workerRef : event.actorEmail;
   return {
     id: event.id.toString(),
     fromStatus: event.fromStatus,
@@ -89,7 +91,7 @@ function toDetailDto(order: OrderDetailRecord, viewer: SessionUser): OrderDetail
   return {
     ...toSummaryDto(order, viewer),
     mailboxes: order.mailboxes.map(toMailboxDto),
-    events: order.events.map(toEventDto),
+    events: order.events.map((event) => toEventDto(event, viewer)),
   };
 }
 

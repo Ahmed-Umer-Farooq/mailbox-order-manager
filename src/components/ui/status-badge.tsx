@@ -26,13 +26,19 @@ const STATUS_STYLES: Record<OrderStatus, { Icon: LucideIcon; color: string; icon
   FAILED: { Icon: XCircle, color: "bg-failed-bg text-failed-fg", iconClass: "" },
 };
 
-export function StatusBadge({ status }: { status: OrderStatus }): React.JSX.Element {
+export interface StatusBadgeProps {
+  status: OrderStatus;
+  /** No spinning, for history entries: that status is no longer running. */
+  static?: boolean;
+}
+
+export function StatusBadge({ status, static: isStatic = false }: StatusBadgeProps): React.JSX.Element {
   const { Icon, color, iconClass } = STATUS_STYLES[status];
   return (
     <span
       className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-pill px-2.5 text-xs font-medium ${color}`}
     >
-      <Icon aria-hidden="true" strokeWidth={1.75} className={`size-4 shrink-0 ${iconClass}`} />
+      <Icon aria-hidden="true" strokeWidth={1.75} className={`size-4 shrink-0 ${isStatic ? "" : iconClass}`} />
       {STATUS_LABELS[status]}
     </span>
   );
