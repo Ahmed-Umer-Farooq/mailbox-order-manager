@@ -1,0 +1,140 @@
+// Mailbox Order Manager — Prisma schema (Prisma ORM 7, PostgreSQL)
+// Connection URLs live in /prisma.config.ts (Prisma 7 removed url/directUrl from this file).
+// Rules Prisma cannot express (CHECK constraints, triggers, RLS) live in
+// config/prisma/migrations/*_db_hardening/migration.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums (Postgres native enums) ----------
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Provider {
+  google
+  microsoft
+}
+
+enum OrderStatus {
+  PENDING
+  PROVISIONING
+  ACTIVE
+  FAILED
+}
+
+enum MailboxStatus {
+  PENDING
+  ACTIVE
+  FAILED
+}
+
+enum ActorType {
+  CUSTOMER
+  ADMIN
+  WORKER
+}
+
+// ---------- users: tiny, read-mostly (login + joins) ----------
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique @db.VarChar(254) // stored lowercase (CHECK)
+  passwordHash String   @map("password_hash") @db.VarChar(100) // bcrypt, never returned by API
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  orders  Order[]
+  actions OrderEvent[] @relation("EventActor")
+
+  @@map("users")
+}
+
+// ---------- orders: read-heavy (lists, detail) + hot single-row writes (worker) ----------
+
+model Order {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  domain         String      @db.VarChar(253)
+  provider       Provider
+  mailboxCount   Int         @map("mailbox_count") @db.SmallInt
+  // Denormalized on purpose: current status is also derivable from order_events,
+  // but list filters need it as an indexed column.
+  status         OrderStatus @default(PENDING)
+  idempotencyKey String      @map("idempotency_key") @db.Uuid
+  requestHash    String      @map("request_hash") @db.Char(64) // sha256 of normalized body
+  attempts       Int         @default(0) @db.SmallInt
+  lockToken      String?     @map("lock_token") @db.Uuid // fencing token, new per claim
+  leaseUntil     DateTime?   @map("lease_until") @db.Timestamptz(3) // NOT indexed: heartbeats stay HOT updates
+  lastError      String?     @map("last_error") @db.VarChar(1000)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3) // also set by trigger; used for ETag
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  mailboxes Mailbox[]
+  events    OrderEvent[]
+
+  // Idempotency: one order per (customer, key). Target of INSERT ... ON CONFLICT.
+  // Leading user_id also serves the FK lookup.
+  @@unique([userId, idempotencyKey], map: "orders_user_id_idempotency_key_key")
+  // Customer list: WHERE user_id = ? ORDER BY created_at DESC, id DESC
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "orders_user_created_idx")
+  // Admin filter by status + worker claim (oldest PENDING / PROVISIONING)
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "orders_status_created_idx")
+  // Admin filter by provider
+  @@index([provider, createdAt(sort: Desc), id(sort: Desc)], map: "orders_provider_created_idx")
+  // Admin list with no filter
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "orders_created_idx")
+  @@map("orders")
+}
+
+// ---------- mailboxes: write-heavy (one update per provider call) ----------
+
+model Mailbox {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid // also the provider idempotency key
+  orderId   String        @map("order_id") @db.Uuid
+  position  Int           @db.SmallInt // 1..mailbox_count, stable display order
+  address   String        @unique @db.VarChar(320) // e.g. mbx1-7f3a9c21@acme.com
+  status    MailboxStatus @default(PENDING) // NOT indexed: status updates stay HOT
+  error     String?       @db.VarChar(1000)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  // Serves FK lookup, "all mailboxes of an order", ordered display; max 50 rows per order.
+  @@unique([orderId, position], map: "mailboxes_order_id_position_key")
+  @@map("mailboxes")
+}
+
+// ---------- order_events: append-only audit log (insert-only, never updated) ----------
+
+model OrderEvent {
+  // bigint identity: small, sequential, cheap to append; id order = time order.
+  // Serialize as string in JSON (BigInt).
+  id         BigInt       @id @default(autoincrement())
+  orderId    String       @map("order_id") @db.Uuid
+  fromStatus OrderStatus? @map("from_status") // null = order created
+  toStatus   OrderStatus  @map("to_status")
+  actorType  ActorType    @map("actor_type")
+  actorId    String?      @map("actor_id") @db.Uuid // set for CUSTOMER / ADMIN
+  actorRef   String?      @map("actor_ref") @db.VarChar(64) // worker id, set for WORKER
+  reason     String?      @db.VarChar(500)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  actor User? @relation("EventActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  // Order detail: WHERE order_id = ? ORDER BY id
+  @@index([orderId, id], map: "order_events_order_id_idx")
+  @@index([actorId], map: "order_events_actor_id_idx")
+  @@map("order_events")
+}

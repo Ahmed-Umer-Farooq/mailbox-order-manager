@@ -1,0 +1,23 @@
+# Local Postgres for development and tests. Clean clone: `docker compose up -d`
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mailbox-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mailbox
+    ports:
+      - "5432:5432"
+    volumes:
+      - mailbox-db-data:/var/lib/postgresql/data
+      - ./config/docker/init-test-db.sql:/docker-entrypoint-initdb.d/01-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mailbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mailbox-db-data:

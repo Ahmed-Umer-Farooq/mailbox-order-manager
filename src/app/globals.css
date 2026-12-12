@@ -1,0 +1,78 @@
+/* src/app/globals.css — design tokens from docs/UI_UX.md §2–4 */
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@theme {
+  /* §2 colors. The default palette is removed so only these exist. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-canvas: #ecfeff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3fbfc;
+  --color-brand-900: #083344;
+  --color-brand-700: #0e7490;
+  --color-brand-200: #a5f3fc;
+  --color-ink: #0b2530;
+  --color-ink-muted: #4a6670;
+  --color-line: #cdeff4;
+  --color-line-strong: #5e8d99;
+  --color-accent: #f59e0b;
+  --color-accent-hover: #d97706;
+  --color-accent-edge: #b45309;
+  --color-danger: #b91c1c;
+  --color-pending-bg: #f1f5f9;
+  --color-pending-fg: #334155;
+  --color-provisioning-bg: #e0f2fe;
+  --color-provisioning-fg: #075985;
+  --color-active-bg: #dcfce7;
+  --color-active-fg: #166534;
+  --color-failed-bg: #fee2e2;
+  --color-failed-fg: #991b1b;
+
+  /* §3 type scale. Weights are the defaults for each step. */
+  --text-*: initial;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h2--font-weight: 600;
+  --text-h3: 1rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-xs--font-weight: 500;
+
+  /* §4 spacing uses Tailwind's 4px grid. Radius, shadow, content width: */
+  --radius-*: initial;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(8 51 68 / 0.06), 0 1px 3px rgb(8 51 68 / 0.08);
+  --shadow-hover: 0 4px 12px rgb(8 51 68 / 0.1);
+  --container-content: 1200px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
+}
