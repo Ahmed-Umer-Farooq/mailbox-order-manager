@@ -1,1 +1,6 @@
-// src/providers/microsoft.provider.ts — implemented in Prompt 4, see CLAUDE.md / docs/CODE_RULES.md
+// src/providers/microsoft.provider.ts — mock Microsoft mailbox provider.
+import { MockMailboxProvider } from "./MailboxProvider";
+
+export class MicrosoftMockProvider extends MockMailboxProvider {
+  readonly name = "microsoft";
+}

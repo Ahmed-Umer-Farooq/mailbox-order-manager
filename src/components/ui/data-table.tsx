@@ -1,1 +1,109 @@
-// src/components/ui/data-table.tsx — implemented in Prompt 6, see CLAUDE.md / docs/CODE_RULES.md
+"use client";
+
+// src/components/ui/data-table.tsx — docs/UI_UX.md §6 and §12. Stacked cards under 768px.
+// A row link is one <a> in the last cell, stretched over the row with ::after, so a row action sits
+// beside the link (never inside it) and is raised above it.
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+export interface Column<Row> {
+  id: string;
+  /** Column header, also the field label on the stacked cards. */
+  header: string;
+  cell: (row: Row) => ReactNode;
+  /** JetBrains Mono, for IDs and mailbox addresses. */
+  mono?: boolean;
+}
+
+export interface DataTableProps<Row> {
+  /** Accessible name of the table, for example "Orders". */
+  label: string;
+  columns: ReadonlyArray<Column<Row>>;
+  rows: ReadonlyArray<Row>;
+  getRowKey: (row: Row) => string;
+  /** Makes the whole row a link with a chevron. Omit for tables without a detail page. */
+  getRowHref?: (row: Row) => string;
+  /** Screen reader name of the row link, for example "View order example.com". */
+  getRowLabel?: (row: Row) => string;
+  /** One extra control per row, for example Retry. Return null for rows without it. */
+  rowAction?: (row: Row) => ReactNode;
+}
+
+const CELL = "max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 md:px-4 md:py-2";
+const HEAD = "h-10 px-4 text-left text-xs font-medium uppercase tracking-wide text-ink-muted";
+
+export function DataTable<Row>({
+  label,
+  columns,
+  rows,
+  getRowKey,
+  getRowHref,
+  getRowLabel,
+  rowAction,
+}: DataTableProps<Row>): React.JSX.Element {
+  return (
+    <div className="md:overflow-x-auto md:rounded-card md:border md:border-line md:bg-surface">
+      <table role="table" aria-label={label} className="w-full text-sm tabular-nums max-md:block">
+        <thead role="rowgroup" className="bg-surface-muted max-md:sr-only">
+          <tr role="row">
+            {columns.map((column) => (
+              <th key={column.id} role="columnheader" scope="col" className={HEAD}>
+                {column.header}
+              </th>
+            ))}
+            {rowAction && (
+              <th role="columnheader" scope="col" className={HEAD}>
+                <span className="sr-only">Action</span>
+              </th>
+            )}
+            {getRowHref && (
+              <th role="columnheader" scope="col" className={HEAD}>
+                <span className="sr-only">Details</span>
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className="max-md:flex max-md:flex-col max-md:gap-4 md:divide-y md:divide-line">
+          {rows.map((row) => {
+            const action = rowAction?.(row);
+            return (
+              <tr
+                key={getRowKey(row)}
+                role="row"
+                className="relative transition-[background-color] duration-150 ease-out hover:bg-surface-muted max-md:flex max-md:flex-col max-md:gap-2 max-md:rounded-card max-md:border max-md:border-line max-md:bg-surface max-md:p-4 max-md:shadow-card md:h-14"
+              >
+                {columns.map((column) => (
+                  <td key={column.id} role="cell" className={CELL}>
+                    <span aria-hidden="true" className="text-xs text-ink-muted md:hidden">
+                      {column.header}
+                    </span>
+                    <span className={`min-w-0 wrap-anywhere max-md:text-right ${column.mono ? "font-mono" : ""}`}>
+                      {column.cell(row)}
+                    </span>
+                  </td>
+                ))}
+                {rowAction && (
+                  <td role="cell" className={`${CELL} max-md:justify-end ${action ? "" : "max-md:hidden"}`}>
+                    {action && <span className="relative z-10 inline-flex">{action}</span>}
+                  </td>
+                )}
+                {getRowHref && (
+                  <td role="cell" className={`${CELL} max-md:justify-end md:w-12`}>
+                    <Link
+                      href={getRowHref(row)}
+                      aria-label={getRowLabel?.(row) ?? "View details"}
+                      className="inline-flex text-brand-700 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand-700 max-md:after:rounded-card"
+                    >
+                      <ChevronRight aria-hidden="true" strokeWidth={1.75} className="size-4" />
+                    </Link>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
